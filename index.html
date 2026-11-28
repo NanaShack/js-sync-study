@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JS同時再生ラボ</title>
+<meta name="description" content="YouTubeの同時再生アプリを自分で作れるようになるための JavaScript 学習アプリ">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='13' height='13' rx='2' fill='%230e7c86'/%3E%3Crect x='17' y='2' width='13' height='13' rx='2' fill='%230e7c86' opacity='.55'/%3E%3Crect x='2' y='17' width='13' height='13' rx='2' fill='%230e7c86' opacity='.55'/%3E%3Crect x='17' y='17' width='13' height='13' rx='2' fill='%23c98a12'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">本文へ移動</a>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="brand-name">JS同時再生ラボ</span>
+  </a>
+  <nav class="topnav" aria-label="メニュー">
+    <a href="#/">章の一覧</a>
+    <a href="#/review">復習</a>
+    <a href="#/settings">保存と設定</a>
+  </nav>
+</header>
+<div id="banner" class="banner" hidden></div>
+<main id="main" tabindex="-1"></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/runmode/runmode.min.js"></script>
+
+<script src="js/storage.js"></script>
+<script src="js/runner-host.js"></script>
+<script src="js/editor.js"></script>
+
+<script src="chapters/_registry.js"></script>
+<script src="chapters/ch00.js"></script>
+<script src="chapters/ch01.js"></script>
+<script src="chapters/ch02.js"></script>
+<script src="chapters/ch03.js"></script>
+<script src="chapters/ch04.js"></script>
+<script src="chapters/ch05.js"></script>
+<script src="chapters/ch06.js"></script>
+<script src="chapters/ch07.js"></script>
+<script src="chapters/ch08.js"></script>
+
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教材チェック</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 16px; background: #fff; color: #111; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td, th { border: 1px solid #ccc; padding: 4px 8px; text-align: left; vertical-align: top; }
+  .ok { color: #1f7a4d; } .ng { color: #b3261e; font-weight: bold; } .skip { color: #888; }
+  #box { position: absolute; left: -9999px; width: 800px; height: 600px; }
+</style>
+</head>
+<body>
+<h1>教材チェック(開発用)</h1>
+<p>各練習問題について「模範解答ならテストが全部通る」「最初のコードでは1つ以上落ちる」を確かめます。</p>
+<p id="summary">実行中…</p>
+<table><thead><tr><th>問題</th><th>模範解答</th><th>最初のコード</th><th>詳細</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="box"></div>
+<script>window.__loadErrors = []; window.addEventListener('error', function (e) { window.__loadErrors.push((e.filename || '') + ': ' + e.message); });</script>
+<script src="../js/runner-host.js"></script>
+<script>RunnerHost.runnerUrl = '../runner.html';</script>
+<script src="../chapters/_registry.js"></script>
+<script src="../chapters/ch00.js"></script>
+<script src="../chapters/ch01.js"></script>
+<script src="../chapters/ch02.js"></script>
+<script src="../chapters/ch03.js"></script>
+<script src="../chapters/ch04.js"></script>
+<script src="../chapters/ch05.js"></script>
+<script src="../chapters/ch06.js"></script>
+<script src="../chapters/ch07.js"></script>
+<script src="../chapters/ch08.js"></script>
+<script>
+(async function () {
+  var rows = document.getElementById('rows');
+  var box = document.getElementById('box');
+  var failures = [];
+  var count = 0;
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  async function runEx(ex, code) {
+    return RunnerHost.run({ container: box, code: code, lang: ex.lang || 'js', html: ex.html, css: ex.css, mode: ex.mode === 'youtube' ? 'dom' : ex.mode, extraJs: ex.extraJs, preJs: ex.setup, tests: ex.tests, timeout: (ex.timeout || 4000) + 2000 });
+  }
+  var only = new URLSearchParams(location.search).get('ch');
+  var chapters = window.CHAPTERS.slice().sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+  for (var c of chapters) {
+    if (only && c.id !== only) continue;
+    // 例題の基本チェック
+    (c.sections || []).forEach(function (s, i) {
+      if (s.type === 'example' && typeof s.code !== 'string') failures.push(c.id + ' 例題' + i + ' に code がありません');
+    });
+    if (!c.connection) failures.push(c.id + ' に connection がありません');
+    for (var ex of (c.exercises || [])) {
+      count++;
+      var tr = document.createElement('tr');
+      var detail = [];
+      var solCell = '<span class="skip">—</span>', stCell = '<span class="skip">—</span>';
+      if (!ex.id || !ex.title || !ex.prompt) failures.push((ex.id || '?') + ' に id/title/prompt が足りません');
+      if ((ex.hints || []).length < 1 && !ex.noEditor) detail.push('ヒントなし');
+      if (ex.tests && ex.tests.length) {
+        if (!ex.solution) { failures.push(ex.id + ' に solution がありません'); }
+        else {
+          var r = await runEx(ex, ex.solution);
+          var ok = !r.timedOut && r.tests.length === ex.tests.length && r.tests.every(function (t) { return t.pass; });
+          solCell = ok ? '<span class="ok">全部通過</span>' : '<span class="ng">失敗</span>';
+          if (!ok) {
+            failures.push(ex.id + ' 模範解答が通らない');
+            detail.push('模範解答: ' + r.tests.filter(function (t) { return !t.pass; }).map(function (t) { return t.name + ' → ' + t.message; }).join(' / ') + (r.error ? ' / エラー: ' + r.error.message : '') + (r.timedOut ? ' / 時間切れ' : ''));
+          }
+        }
+        var r2 = await runEx(ex, ex.starter || '');
+        var anyFail = r2.timedOut || r2.tests.some(function (t) { return !t.pass; });
+        stCell = anyFail ? '<span class="ok">落ちる</span>' : '<span class="ng">通ってしまう</span>';
+        if (!anyFail) failures.push(ex.id + ' 最初のコードで通ってしまう');
+      } else if (!(ex.checklist || []).length) {
+        failures.push(ex.id + ' にテストもチェックリストもありません');
+      }
+      tr.innerHTML = '<td>' + esc(ex.id + ' ' + ex.title) + '</td><td>' + solCell + '</td><td>' + stCell + '</td><td>' + esc(detail.join('\n')) + '</td>';
+      rows.appendChild(tr);
+    }
+  }
+  document.getElementById('summary').innerHTML = count + ' 問を確認。失敗 <b class="' + (failures.length ? 'ng' : 'ok') + '">' + failures.length + '</b> 件' +
+    (failures.length ? '<ul>' + failures.map(function (f) { return '<li class="ng">' + esc(f) + '</li>'; }).join('') + '</ul>' : '');
+  window.__check = { done: true, count: count, failures: failures.concat(window.__loadErrors.map(function (m) { return '読み込みエラー ' + m; })) };
+})();
+</script>
+</body>
+</html>

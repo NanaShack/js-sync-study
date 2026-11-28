@@ -1,0 +1,71 @@
+/**
+ * 同時再生アプリ用:動画IDを受け取って、配信開始時刻などを JSON で返す GAS の Web アプリ
+ * (第7章で作るコードの完成形。GASエディタの Code.gs に貼り付けて使います)
+ *
+ * 準備:
+ *   1. エディタ左の「サービス」の + から「YouTube Data API v3」を追加(ID は YouTube のまま)
+ *   2. testList を一度実行して、権限を許可する
+ *   3. デプロイ → 新しいデプロイ → 種類「ウェブアプリ」
+ *      次のユーザーとして実行:自分 / アクセスできるユーザー:全員
+ *
+ * 呼び出し方:
+ *   https://script.google.com/macros/s/……/exec?ids=動画ID1,動画ID2
+ */
+
+const MAX_IDS = 4;
+const ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
+
+function doGet(e) {
+  const ids = parseIds(e && e.parameter ? e.parameter.ids : '');
+  if (ids.length === 0) {
+    return json({ ok: false, error: 'ids が指定されていません' });
+  }
+  try {
+    const res = YouTube.Videos.list('snippet,liveStreamingDetails', { id: ids.join(',') });
+    return json({ ok: true, items: (res.items || []).map(toItem) });
+  } catch (err) {
+    return json({ ok: false, error: 'YouTube から取得できませんでした: ' + err.message });
+  }
+}
+
+/** "a,b,c" の形の文字列から、正しい形の動画IDだけを重複なしで最大 MAX_IDS 個取り出す */
+function parseIds(param) {
+  if (!param) return [];
+  const result = [];
+  for (const raw of String(param).split(',')) {
+    const id = raw.trim();
+    if (ID_PATTERN.test(id) && !result.includes(id)) result.push(id);
+    if (result.length >= MAX_IDS) break;
+  }
+  return result;
+}
+
+/** YouTube.Videos.list の1件を、アプリで使う形に変える */
+function toItem(video) {
+  const live = video.liveStreamingDetails || {};
+  return {
+    id: video.id,
+    title: video.snippet.title,
+    channelTitle: video.snippet.channelTitle,
+    actualStartTime: live.actualStartTime || null,
+    actualEndTime: live.actualEndTime || null
+  };
+}
+
+/** オブジェクトを JSON にして返す */
+function json(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/** 動作確認用:エディタで実行して、実行ログを見る */
+function testList() {
+  const res = YouTube.Videos.list('snippet,liveStreamingDetails', { id: 'M7lc1UVf-VE' });
+  Logger.log(JSON.stringify(res, null, 2));
+}
+
+/** 動作確認用:doGet をエディタから試す */
+function testDoGet() {
+  const out = doGet({ parameter: { ids: 'M7lc1UVf-VE' } });
+  Logger.log(out.getContent());
+}

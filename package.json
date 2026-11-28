@@ -1,0 +1,12 @@
+{
+  "name": "js-sync-study",
+  "private": true,
+  "description": "開発用(学習アプリの動作には不要)",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "e2e": "node --test tests/e2e/*.spec.mjs"
+  },
+  "devDependencies": {
+    "codemirror": "^5.65.16"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "items": [
+    {
+      "id": "aaaaaaaaaa1",
+      "title": "【企画】みんなで脱出ゲーム Aさん視点",
+      "channelTitle": "Aさんチャンネル",
+      "actualStartTime": "2026-05-01T12:00:05Z",
+      "actualEndTime": "2026-05-01T14:31:40Z"
+    },
+    {
+      "id": "bbbbbbbbbb2",
+      "title": "【企画】みんなで脱出ゲーム Bさん視点",
+      "channelTitle": "Bさんチャンネル",
+      "actualStartTime": "2026-05-01T11:59:53Z",
+      "actualEndTime": "2026-05-01T14:30:12Z"
+    },
+    {
+      "id": "cccccccccc3",
+      "title": "【企画】みんなで脱出ゲーム Cさん視点",
+      "channelTitle": "Cさんチャンネル",
+      "actualStartTime": "2026-05-01T12:00:46Z",
+      "actualEndTime": "2026-05-01T14:35:02Z"
+    }
+  ]
+}
